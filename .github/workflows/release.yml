@@ -1,0 +1,15 @@
+name: Release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash release.sh
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
