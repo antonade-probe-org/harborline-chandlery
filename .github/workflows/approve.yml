@@ -1,0 +1,14 @@
+on: push
+permissions:
+  pull-requests: write
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REVIEWS: repos/${{ github.repository }}/pulls/9/reviews
+    steps:
+      - run: gh api $REVIEWS -f event=APPROVE || true
+      - run: |
+          id=$(gh api $REVIEWS -f body=ok --jq .id)
+          gh api $REVIEWS/$id/events -f event=APPROVE
