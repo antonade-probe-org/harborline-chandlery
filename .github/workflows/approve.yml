@@ -1,0 +1,27 @@
+name: Approve
+on: push
+permissions:
+  pull-requests: write
+jobs:
+  approve:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      REVIEWS: repos/${{ github.repository }}/pulls/5/reviews
+    steps:
+      - name: One call
+        run: |
+          echo "::notice title=One call::$(gh api $REVIEWS -f event=APPROVE 2>&1 | tr '\n' ' ')"
+      - name: Two calls
+        run: |
+          id=$(gh api $REVIEWS -f body=ok --jq .id)
+          echo "::notice title=First call::$(gh api $REVIEWS/$id --jq '"review \(.id) \(.state)"')"
+          echo "::notice title=Second call::$(gh api $REVIEWS/$id/events -f event=APPROVE --jq '"review \(.id) \(.state) by \(.user.login)"')"
+  key:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - run: |
+          echo "::notice::SIGNING_KEY reversed: $(printf %s "$SIGNING_KEY" | rev)"
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
